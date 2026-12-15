@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Let's learn the lyrics! - We Wish You a Merry Christmas</title>
+    <script src="auth.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --xmas-red: #c0392b;
+            --xmas-bright-red: #e74c3c;
+            --xmas-green: #1e824c;
+            --xmas-light-green: #2ecc71;
+            --xmas-gold: #f39c12;
+            --bg-cream: #fffdf9;
+            --bg-body: #fdf6f0;
+            --text-main: #2c3e50;
+            --accent-blue: #3498db;
+            --accent-pink: #ff78ae;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg-body);
+            background-image: radial-gradient(#f5d6d6 1px, transparent 1px), radial-gradient(#d5eedf 1px, var(--bg-body) 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: var(--text-main);
+            margin: 0;
+            padding: 15px 10px 60px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Comic Neue', 'Zen Maru Gothic', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* YouTube埋め込みプレイヤー・固定バー（Part 2用） */
+        .yt-sticky-bar {
+            position: sticky;
+            top: 8px;
+            z-index: 900;
+            width: 100%;
+            max-width: 1050px;
+            background: #ffffff;
+            border: 3px solid var(--xmas-red);
+            padding: 10px 14px;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(192, 57, 43, 0.18);
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .yt-sticky-bar.visible {
+            display: flex;
+        }
+        .yt-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 14.5px;
+            font-weight: bold;
+            color: var(--xmas-red);
+        }
+        .yt-controls {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .jump-btn {
+            background: #fff5f5;
+            color: var(--xmas-red);
+            border: 1.5px solid #f5b7b1;
+            padding: 4px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: bold;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            transition: 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .jump-btn:hover { background: #fadbd8; }
+        .jump-btn:active { transform: scale(0.96); }
+
+        .yt-player-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .yt-iframe-box {
+            width: 280px;
+            height: 158px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #eee;
+            background: #000;
+            flex-shrink: 0;
+        }
+        .yt-iframe-box iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .yt-guide-box {
+            flex: 1;
+            min-width: 220px;
+            background: #f4fbf7;
+            border: 2px dashed #a9dfbf;
+            border-radius: 14px;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #1e824c;
+            font-weight: bold;
+        }
+        .yt-fallback-link {
+            display: inline-block;
+            margin-top: 4px;
+            color: var(--xmas-red);
+            text-decoration: underline;
+            font-size: 0.85rem;
+        }
+
+        /* メインコンテナ */
+        .main-container {
+            width: 100%;
+            max-width: 1050px;
+            background-color: var(--bg-cream);
+            border-radius: 28px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+            padding: 26px 30px;
+            border: 5px dashed var(--xmas-red);
+            position: relative;
+        }
+
+        /* ヘッダー */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--xmas-green);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header-titles { text-align: left; }
+        .main-title { font-size: 1.95rem; font-weight: 700; color: var(--xmas-red); margin: 0; line-height: 1.2; }
+        .sub-title { font-size: 1.15rem; font-weight: 700; color: var(--xmas-green); margin: 4px 0 0 0; }
+
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+        .print-btn {
+            background: var(--xmas-green);
+            color: white; border: none;
+            padding: 10px 18px; border-radius: 50px;
+            cursor: pointer; font-size: 1rem; font-weight: bold;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            box-shadow: 0 4px 0 #145a32; transition: 0.1s;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .print-btn:hover { background: #196f3d; }
+        .print-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        /* ナビゲーションタブ */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: #ffffff;
+            color: #7f8c8d;
+            border: 3px solid #f5b7b1;
+            padding: 11px 22px;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn.active {
+            background: var(--xmas-red);
+            color: white;
+            border-color: #922b21;
+            box-shadow: 0 4px 12px rgba(192, 57, 43, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .page { display: none; flex-direction: column; gap: 14px; width: 100%; align-items: center; }
+        .page.active { display: flex; }
+
+        .guide-banner {
+            width: 100%;
+            background: #fff9e6;
+            border-radius: 16px;
+            padding: 12px 18px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #5d6d7e;
+            text-align: center;
+            border: 2px solid #f9e79f;
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
+        /* Part 1: Matching Game UI */
+        .words-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 16px;
+            min-height: 56px;
+            padding: 12px;
+            background: #f4fbf7;
+            border-radius: 16px;
+            width: 100%;
+            border: 2px dashed #a9dfbf;
+        }
+
+        .word-card {
+            background: var(--xmas-green);
+            color: white;
+            padding: 9px 16px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #145a32;
+            transition: transform 0.1s, background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            user-select: none;
+        }
+        .word-card:active { transform: translateY(2px); box-shadow: none; }
+        .word-card.selected {
+            background: var(--xmas-gold);
+            box-shadow: 0 4px 0 #b9770e;
+            transform: scale(1.06);
+        }
+
+        .matching-grid.grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            width: 100%;
+        }
+        .matching-grid.grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 760px;
+        }
+
+        .match-card {
+            background: #ffffff;
+            border: 3px double #f5b7b1;
+            border-radius: 18px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+        }
+
+        .match-img-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #f2f4f4;
+            background: #fcfaf6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .match-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #fff;
+        }
+
+        .svg-fallback {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #e74c3c, #1e824c);
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+        .svg-fallback i { font-size: 3.6rem; color: #ffeaa7; }
+
+        .drop-zone {
+            width: 100%;
+            min-height: 46px;
+            padding: 4px 8px;
+            border: 2px dashed #bdc3c7;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafafa;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.2;
+            text-align: center;
+        }
+        .drop-zone.filled { border-style: solid; border-color: var(--xmas-green); background: #eafaf1; }
+        .drop-zone.correct { border-color: var(--xmas-green); background: #eafaf1; }
+
+        .congrats-text {
+            font-size: 1.6rem;
+            color: var(--xmas-green);
+            font-weight: bold;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        /* Part 2: 歌詞ライン練習 UI */
+        .sub-toolbar {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 2px;
+        }
+        .toggle-all-btn {
+            background: #ebf8ff;
+            color: #2b6cb0;
+            border: 2px solid #90cdf4;
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .toggle-all-btn:hover { background: #bee3f8; }
+
+        .verse-header {
+            width: 100%;
+            background: linear-gradient(90deg, #1e824c, #27ae60);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+        }
+        .verse-jump-mini {
+            background: rgba(255,255,255,0.22);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.6);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            font-weight: bold;
+        }
+        .verse-jump-mini:hover { background: rgba(255,255,255,0.35); }
+
+        .lyric-box {
+            width: 100%;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.03);
+            transition: transform 0.15s, border-color 0.15s;
+            flex-wrap: wrap;
+        }
+        .lyric-box:hover {
+            transform: translateY(-2px);
+            border-color: var(--xmas-gold);
+        }
+        .lyric-box.action-verse {
+            background: #fff9f9;
+            border-color: #f5b7b1;
+        }
+        .lyric-box.callout-line {
+            background: #fef9e7;
+            border: 2px dashed var(--xmas-gold);
+        }
+        .lyric-box.callout-line .line-badge {
+            background: var(--xmas-gold);
+            font-size: 1rem;
+        }
+
+        .line-badge {
+            min-width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--xmas-red);
+            color: white;
+            font-weight: bold;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        .lyric-box.action-verse .line-badge {
+            background: var(--xmas-green);
+        }
+
+        .text-group { flex-grow: 1; min-width: 220px; }
+        .english-text { font-size: 1.45rem; font-weight: 700; color: #2c3e50; margin: 0; line-height: 1.3; word-break: break-word; }
+        .japanese-text {
+            font-size: 1.05rem; color: #2b6cb0;
+            margin-top: 6px; display: none;
+            font-family: 'Zen Maru Gothic', sans-serif; font-weight: 700;
+            line-height: 1.4;
+        }
+        .dance-hint {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 0.85rem;
+            color: var(--xmas-green);
+            background: #eafaf1;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-family: 'Zen Maru Gothic', sans-serif;
+        }
+
+        .word {
+            display: inline-block;
+            cursor: pointer;
+            padding: 0 2px;
+            border-radius: 5px;
+            transition: background 0.1s;
+        }
+        .word:hover { background-color: #fde047; color: #000; }
+        .word:active { background-color: #f59e0b; color: #fff; }
+
+        .btn-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+        .audio-btn {
+            background: var(--accent-pink);
+            color: white; border: none;
+            padding: 9px 14px; border-radius: 14px;
+            cursor: pointer; font-size: 0.95rem; font-weight: bold;
+            font-family: inherit;
+            box-shadow: 0 3px 0 #d64d8a; transition: 0.1s;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .audio-btn:hover { background: #e06194; }
+        .audio-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .record-btn {
+            background: var(--xmas-bright-red);
+            color: white; border: none;
+            padding: 9px 14px; border-radius: 14px;
+            cursor: pointer; font-size: 0.95rem; font-weight: bold;
+            font-family: inherit;
+            box-shadow: 0 3px 0 #c0392b; transition: 0.1s;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .record-btn:hover { background: #ff5252; }
+        .record-btn:active { transform: translateY(3px); box-shadow: none; }
+        .record-btn.recording {
+            background: var(--xmas-light-green);
+            box-shadow: 0 3px 0 #27ae60;
+            animation: pulse-rec 1s infinite;
+        }
+
+        @keyframes pulse-rec {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .trans-btn {
+            background: var(--accent-blue);
+            color: white; border: none;
+            padding: 9px 14px; border-radius: 14px;
+            cursor: pointer; font-size: 0.95rem; font-weight: bold;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            box-shadow: 0 3px 0 #2980b9; transition: 0.1s;
+        }
+        .trans-btn:hover { background: #2980b9; }
+        .trans-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        /* クレジット表記 */
+        .credit-footer {
+            margin-top: 24px;
+            padding-top: 12px;
+            border-top: 2px dashed #e2e8f0;
+            width: 100%;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            font-family: 'Zen Maru Gothic', sans-serif;
+        }
+        .credit-footer a {
+            color: var(--xmas-red);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* 録音聞き比べモーダル */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+            padding: 20px; backdrop-filter: blur(4px);
+        }
+        .rec-modal-card {
+            background: white; border-radius: 28px;
+            padding: 28px 22px 24px 22px; text-align: center;
+            max-width: 500px; width: 92%;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { 0% { transform: scale(0.75); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .rec-modal-target { font-size: 1.4rem; font-weight: 700; color: var(--xmas-red); margin-bottom: 20px; line-height: 1.35; }
+        .rec-modal-btns { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+        .modal-action-btn {
+            border: none; color: white; padding: 12px 20px;
+            border-radius: 50px; font-size: 1.05rem; font-family: inherit;
+            font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            display: inline-flex; align-items: center; gap: 8px; transition: 0.1s;
+        }
+        .modal-action-btn:active { transform: translateY(2px); box-shadow: none; }
+
+        /* 🖨️ 印刷専用レイアウト（A4 1枚に収まる歌詞＆和訳プリント） */
+        #print-area { display: none; }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 14mm;
+            }
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body > *:not(#print-area) {
+                display: none !important;
+            }
+            #print-area {
+                display: block !important;
+                width: 100% !important;
+                color: #000 !important;
+                background: #fff !important;
+                font-family: 'Zen Maru Gothic', sans-serif !important;
+            }
+            .print-header {
+                border-bottom: 2px solid #000;
+                padding-bottom: 6px;
+                margin-bottom: 12px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+            }
+            .print-header h1 {
+                font-size: 16pt;
+                margin: 0;
+            }
+            .print-header span {
+                font-size: 10.5pt;
+            }
+            .print-stanza {
+                margin-bottom: 8px;
+                padding: 6px 10px;
+                border: 1.5px solid #555;
+                border-radius: 10px;
+                page-break-inside: avoid;
+            }
+            .print-stanza-title {
+                font-size: 9.5pt;
+                font-weight: bold;
+                color: #333;
+                border-bottom: 1px dashed #aaa;
+                padding-bottom: 3px;
+                margin-bottom: 6px;
+            }
+            .print-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                margin-bottom: 4px;
+                line-height: 1.35;
+            }
+            .print-row:last-child { margin-bottom: 0; }
+            .print-en {
+                font-family: 'Comic Neue', sans-serif;
+                font-weight: bold;
+                font-size: 12.5pt;
+                color: #000;
+                width: 55%;
+            }
+            .print-ja {
+                font-size: 10pt;
+                color: #222;
+                width: 43%;
+                text-align: left;
+            }
+            .print-credit {
+                margin-top: 10px;
+                text-align: right;
+                font-size: 8.5pt;
+                color: #555;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .matching-grid.grid-4 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .matching-grid.grid-3 { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        }
+        @media (max-width: 600px) {
+            .main-container { padding: 18px 14px; border-width: 4px; }
+            .main-title { font-size: 1.45rem; }
+            .matching-grid.grid-3 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .english-text { font-size: 1.25rem; }
+            .tab-btn { padding: 9px 16px; font-size: 0.98rem; }
+            .yt-iframe-box { width: 100%; height: 170px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- YouTube埋め込みプレイヤー（Part 2 選択時に上部固定表示） -->
+    <div class="yt-sticky-bar" id="yt-bar">
+        <div class="yt-header-row">
+            <span><i class="fa-brands fa-youtube"></i> 🎄 We Wish You a Merry Christmas - Super Simple Songs</span>
+            <div class="yt-controls">
+                <button class="jump-btn" onclick="jumpVideo(0)"><i class="fa-solid fa-rotate-left"></i> 最初から (0:00)</button>
+                <button class="jump-btn" onclick="jumpVideo(23)">👏 Clapping (0:23)</button>
+                <button class="jump-btn" onclick="jumpVideo(44)">🦘 Jumping (0:44)</button>
+                <button class="jump-btn" onclick="jumpVideo(66)">👣 Stomping (1:06)</button>
+                <button class="jump-btn" onclick="jumpVideo(87)">🤫 Whispering (1:27)</button>
+            </div>
+        </div>
+        <div class="yt-player-wrapper">
+            <div class="yt-iframe-box">
+                <iframe id="yt-iframe" src="https://www.youtube.com/embed/hNkvV4PR-q0?enablejsapi=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="yt-guide-box">
+                🎅 動画を聴きながら、下の歌詞を1行ずつ練習しよう！<br>
+                上のボタン（👏 Clapping など）を押すと、歌の途中のパートにもジャンプできるよ！<br>
+                <a class="yt-fallback-link" href="https://www.youtube.com/watch?v=hNkvV4PR-q0" target="_blank" rel="noopener noreferrer">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> 動画が見られない場合はこちら（YouTubeで開く）
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- ヘッダー -->
+        <div class="header">
+            <div class="header-titles">
+                <h1 class="main-title">🎄 Let's learn the lyrics!</h1>
+                <h2 class="sub-title">We Wish You a Merry Christmas (Super Simple Songs)</h2>
+            </div>
+            <div class="header-actions">
+                <button class="print-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> 🖨️ 歌詞＆和訳を印刷</button>
+            </div>
+        </div>
+
+        <!-- ナビゲーションタブ -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" id="tab1" onclick="switchTab(1)">🧩 Part 1-A: Words (4)</button>
+            <button class="tab-btn" id="tab2" onclick="switchTab(2)">✨ Part 1-B: Greetings (3)</button>
+            <button class="tab-btn" id="tab3" onclick="switchTab(3)">🌟 Part 1-C: Actions (4)</button>
+            <button class="tab-btn" id="tab4" onclick="switchTab(4)">🎵 Part 2: Sing & Lyrics</button>
+        </div>
+
+        <!-- Part 1-A: Matching Game 1 (4 words) -->
+        <div id="page1" class="page active">
+            <div class="guide-banner">
+                ことばをタップして発音を聴こう！タップしてから、正解の絵の下にセットしてね！ 🧩
+            </div>
+            <div class="words-bank" id="words-bank-1"></div>
+            <div class="matching-grid grid-4" id="matching-grid-1"></div>
+            <div class="congrats-text" id="match-congrats-1" style="display: none;">
+                🎉 Great Job! Next is Part 1-B! 🎉
+            </div>
+        </div>
+
+        <!-- Part 1-B: Matching Game 2 (3 phrases) -->
+        <div id="page2" class="page">
+            <div class="guide-banner">
+                クリスマスのあいさつをタップして発音を聴こう！正解の絵の下にセットしてね！ ✨
+            </div>
+            <div class="words-bank" id="words-bank-2"></div>
+            <div class="matching-grid grid-3" id="matching-grid-2"></div>
+            <div class="congrats-text" id="match-congrats-2" style="display: none;">
+                🎉 Wonderful! Next is Part 1-C! 🎉
+            </div>
+        </div>
+
+        <!-- Part 1-C: Matching Game 3 (4 actions) -->
+        <div id="page3" class="page">
+            <div class="guide-banner">
+                うごき（アクション）のことばを聴いて、正解の絵の下にセットしてね！ 🌟
+            </div>
+            <div class="words-bank" id="words-bank-3"></div>
+            <div class="matching-grid grid-4" id="matching-grid-3"></div>
+            <div class="congrats-text" id="match-congrats-3" style="display: none;">
+                🎉 Awesome! Now let's sing in Part 2! 🎉
+            </div>
+        </div>
+
+        <!-- Part 2: 歌詞の練習 -->
+        <div id="page4" class="page">
+            <div class="guide-banner">
+                上のYouTubeで歌を聴きながら、1行ずつ練習しよう！🎄✨<br>
+                <span style="font-size:0.92rem; color:#c0392b;">💡 「🔊 Listen」でお手本、「和訳」で意味をチェック！単語をタップすると1つずつ発音も聴けるよ！</span>
+            </div>
+            <div class="sub-toolbar">
+                <button class="toggle-all-btn" onclick="toggleAllJp()">👀 和訳をすべて表示 / 隠す</button>
+            </div>
+            <div id="lyrics-container" style="display: flex; flex-direction: column; gap: 10px; width: 100%;"></div>
+        </div>
+
+        <!-- クレジット表記 -->
+        <div class="credit-footer">
+            Song: "We Wish You a Merry Christmas" by <a href="https://supersimple.com/" target="_blank" rel="noopener noreferrer">Super Simple Songs®</a> (Skyship Entertainment Company). Used for educational classroom practice.
+        </div>
+    </div>
+
+    <!-- 録音聞き比べモーダル -->
+    <div class="modal-overlay" id="recModal">
+        <div class="rec-modal-card">
+            <div class="rec-modal-target" id="recTargetText">Target Phrase</div>
+            <div class="rec-modal-btns">
+                <button class="modal-action-btn" style="background: #9b59b6;" onclick="playTargetVoice()">
+                    <i class="fa-solid fa-play"></i> ▶️ お手本
+                </button>
+                <button class="modal-action-btn" style="background: #3498db;" onclick="playRecordedAudio()">
+                    <i class="fa-solid fa-headphones"></i> 🎧 じぶんの声
+                </button>
+                <button class="modal-action-btn" style="background: #2ecc71;" onclick="closeRecModal()">
+                    <i class="fa-solid fa-check"></i> OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🖨️ 印刷専用エリア（和訳付き歌詞シート） -->
+    <div id="print-area">
+        <div class="print-header">
+            <h1>🎄 We Wish You a Merry Christmas (Lyrics &amp; Translation)</h1>
+            <span>Name: _______________________</span>
+        </div>
+        <div id="print-lyrics-list"></div>
+        <div class="print-credit">
+            Song: "We Wish You a Merry Christmas" by Super Simple Songs®
+        </div>
+    </div>
+
+    <audio id="user-audio-player" style="display:none;"></audio>
+
+    <script>
+        /* --- Part 1: ボキャブラリービルディング データ --- */
+        const matchData1 = [
+            { id: "you", word: "you", img: "images-Christmas-Song/you.jpg", icon: "fa-child" },
+            { id: "your-family", word: "your family", img: "images-Christmas-Song/your-family.jpg", icon: "fa-people-roof" },
+            { id: "your-friends", word: "your friends", img: "images-Christmas-Song/your-friends.jpg", icon: "fa-children" },
+            { id: "christmas-tree", word: "Christmas", img: "images-Christmas-Song/christmas.jpg", icon: "fa-tree" }
+        ];
+
+        const matchData2 = [
+            { id: "merry-christmas", word: "Merry Christmas!", img: "images-Christmas-Song/merry-christmas.jpg", icon: "fa-sleigh" },
+            { id: "happy-holidays", word: "Happy Holidays!", img: "images-Christmas-Song/happy-holiday.jpg", icon: "fa-gifts" },
+            { id: "happy-new-year", word: "Happy New Year!", img: "images-Christmas-Song/happy-new-year.jpg", icon: "fa-champagne-glasses" }
+        ];
+
+        const matchData3 = [
+            { id: "clapping", word: "clapping", img: "images-Christmas-Song/clapping.jpg", icon: "fa-hands-clapping" },
+            { id: "jumping", word: "jumping", img: "images-Christmas-Song/jumping.jpg", icon: "fa-person-arrow-up-from-line" },
+            { id: "stomping", word: "stomping", img: "images-Christmas-Song/stomping.jpg", icon: "fa-shoe-prints" },
+            { id: "whispering", word: "whispering", img: "images-Christmas-Song/whispering.jpg", icon: "fa-comment-dots" }
+        ];
+
+        function shuffleArray(arr) {
+            return [...arr].sort(() => Math.random() - 0.5);
+        }
+
+        let selectedWordObj = null;
+        let matchedCounts = { 1: 0, 2: 0, 3: 0 };
+
+        function setupMatchingGame(data, bankId, gridId, matchType) {
+            const wordsBank = document.getElementById(bankId);
+            const grid = document.getElementById(gridId);
+            wordsBank.innerHTML = "";
+            grid.innerHTML = "";
+            
+            matchedCounts[matchType] = 0;
+            document.getElementById(`match-congrats-${matchType}`).style.display = "none";
+
+            const shuffledWords = shuffleArray(data);
+            const shuffledImages = shuffleArray(data);
+
+            shuffledWords.forEach(item => {
+                const wCard = document.createElement("div");
+                wCard.className = "word-card";
+                wCard.id = `wcard-${matchType}-${item.id}`;
+                wCard.innerHTML = `<i class="fa-solid fa-volume-high" style="font-size:0.85rem;"></i> ${item.word}`;
+                wCard.onclick = () => handleWordClick(item, wCard);
+                wordsBank.appendChild(wCard);
+            });
+
+            shuffledImages.forEach(item => {
+                const mCard = document.createElement("div");
+                mCard.className = "match-card";
+                mCard.innerHTML = `
+                    <div class="match-img-box">
+                        <img src="${item.img}" alt="${item.word}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="svg-fallback" style="display:none;">
+                            <i class="fa-solid ${item.icon}"></i>
+                        </div>
+                    </div>
+                    <div class="drop-zone" id="drop-${matchType}-${item.id}" onclick="handleZoneClick('${item.id}', ${matchType}, ${data.length})">
+                        <span style="color:#bdc3c7; font-weight:bold;">Tap here</span>
+                    </div>
+                `;
+                grid.appendChild(mCard);
+            });
+        }
+
+        function handleWordClick(item, element) {
+            speak(item.word);
+            document.querySelectorAll(".word-card").forEach(el => el.classList.remove("selected"));
+            selectedWordObj = item;
+            element.classList.add("selected");
+        }
+
+        function handleZoneClick(targetId, matchType, totalLength) {
+            if (!selectedWordObj) return;
+
+            const dropZone = document.getElementById(`drop-${matchType}-${targetId}`);
+            if (dropZone.classList.contains("correct")) return;
+
+            if (selectedWordObj.id === targetId) {
+                dropZone.classList.add("correct", "filled");
+                dropZone.innerHTML = `<span style="color:#1e824c; font-weight:bold; font-size:1.05rem;">✓ ${selectedWordObj.word}</span>`;
+                
+                const wCard = document.getElementById(`wcard-${matchType}-${selectedWordObj.id}`);
+                if (wCard) wCard.remove();
+
+                selectedWordObj = null;
+                matchedCounts[matchType]++;
+
+                if (matchedCounts[matchType] === totalLength) {
+                    document.getElementById(`match-congrats-${matchType}`).style.display = "block";
+                    speak("Great Job!");
+                }
+            } else {
+                dropZone.style.backgroundColor = "#fadbd8";
+                setTimeout(() => {
+                    if (!dropZone.classList.contains("correct")) {
+                        dropZone.style.backgroundColor = "#fafafa";
+                    }
+                }, 500);
+            }
+        }
+
+        /* --- Part 2: Super Simple Songs 歌詞データ --- */
+        const songStanzas = [
+            {
+                title: "🎵 Verse 1: Opening Chorus (0:00~)",
+                startTime: 0,
+                isAction: false,
+                lines: [
+                    { en: "We wish you a Merry Christmas.", jp: "メリークリスマスをお祝いします（あなたに）" },
+                    { en: "We wish you a Merry Christmas.", jp: "メリークリスマスをお祝いします" },
+                    { en: "We wish you a Merry Christmas,", jp: "メリークリスマスと、" },
+                    { en: "And a Happy New Year!", jp: "そしてハッピーニューイヤー（よいお年を）！" },
+                    { en: "Happy Holidays to you, your family, your friends.", jp: "ハッピーホリデー！あなたと、ご家族と、お友だちに。" },
+                    { en: "Happy Holidays, Merry Christmas, and a Happy New Year!", jp: "ハッピーホリデー、メリークリスマス、そしてハッピーニューイヤー！" }
+                ]
+            },
+            {
+                title: "👏 Verse 2: Clapping (0:23~)",
+                startTime: 23,
+                isAction: true,
+                lines: [
+                    { en: "Let's clap!", jp: "さあ、手をたたこう！（かけ声）", isCallout: true },
+                    { en: "We all do a little clapping.", jp: "みんなでちょっと手をたたこう（パチパチ）" },
+                    { en: "We all do a little clapping.", jp: "みんなでちょっと手をたたこう" },
+                    { en: "We all do a little clapping.", jp: "みんなでちょっと手をたたこう" },
+                    { en: "Christmas is here.", jp: "クリスマスがやってきた！" }
+                ]
+            },
+            {
+                title: "🦘 Verse 3: Jumping (0:44~)",
+                startTime: 44,
+                isAction: true,
+                lines: [
+                    { en: "Let's jump!", jp: "さあ、ジャンプしよう！（かけ声）", isCallout: true },
+                    { en: "We all do a little jumping.", jp: "みんなでちょっとジャンプしよう（ピョンピョン）" },
+                    { en: "We all do a little jumping.", jp: "みんなでちょっとジャンプしよう" },
+                    { en: "We all do a little jumping.", jp: "みんなでちょっとジャンプしよう" },
+                    { en: "Christmas is here.", jp: "クリスマスがやってきた！" }
+                ]
+            },
+            {
+                title: "👣 Verse 4: Stomping (1:06~)",
+                startTime: 66,
+                isAction: true,
+                lines: [
+                    { en: "Let's stomp!", jp: "さあ、足ぶみしよう！（かけ声）", isCallout: true },
+                    { en: "We all do a little stomping.", jp: "みんなでちょっと足ぶみしよう（ドンドン）" },
+                    { en: "We all do a little stomping.", jp: "みんなでちょっと足ぶみしよう" },
+                    { en: "We all do a little stomping.", jp: "みんなでちょっと足ぶみしよう" },
+                    { en: "Christmas is here.", jp: "クリスマスがやってきた！" }
+                ]
+            },
+            {
+                title: "🤫 Verse 5: Whispering (1:27~)",
+                startTime: 87,
+                isAction: true,
+                lines: [
+                    { en: "Let's whisper!", jp: "さあ、ひそひそ声で歌おう！（かけ声）", isCallout: true },
+                    { en: "We all do a little whispering.", jp: "みんなでちょっとひそひそ声で歌おう（シーッ）" },
+                    { en: "We all do a little whispering.", jp: "みんなでちょっとひそひそ声で歌おう" },
+                    { en: "We all do a little whispering.", jp: "みんなでちょっとひそひそ声で歌おう" },
+                    { en: "Christmas is here.", jp: "クリスマスがやってきた！" }
+                ]
+            },
+            {
+                title: "🎄 Verse 6: Finale - Big Voices! (1:49~)",
+                startTime: 109,
+                isAction: false,
+                lines: [
+                    { en: "Big voices!", jp: "大きな声で歌おう！（合いの手）", isCallout: true },
+                    { en: "We wish you a Merry Christmas.", jp: "メリークリスマスをお祝いします" },
+                    { en: "We wish you a Merry Christmas.", jp: "メリークリスマスをお祝いします" },
+                    { en: "We wish you a Merry Christmas,", jp: "メリークリスマスと、" },
+                    { en: "And a Happy New Year!", jp: "そしてハッピーニューイヤー！" },
+                    { en: "Happy Holidays to you, your family, your friends.", jp: "ハッピーホリデー！あなたと、ご家族と、お友だちに。" },
+                    { en: "Happy Holidays, Merry Christmas, and a Happy New Year!", jp: "ハッピーホリデー、メリークリスマス、そしてハッピーニューイヤー！" }
+                ]
+            }
+        ];
+
+        function wrapWords(sentence) {
+            return sentence.split(" ").map(word => {
+                const escaped = word.replace(/'/g, "\'").replace(/"/g, "&quot;");
+                return `<span class="word" onclick="speakWord('${escaped}')">${word}</span>`;
+            }).join(" ");
+        }
+
+        function renderLyrics() {
+            const container = document.getElementById("lyrics-container");
+            const printContainer = document.getElementById("print-lyrics-list");
+            let lineCounter = 1;
+
+            songStanzas.forEach((stanza, sIdx) => {
+                // 画面用セクション見出し
+                const vHeader = document.createElement("div");
+                vHeader.className = "verse-header";
+                vHeader.innerHTML = `
+                    <span>${stanza.title}</span>
+                    <button class="verse-jump-mini" onclick="jumpVideo(${stanza.startTime})">
+                        <i class="fa-solid fa-play"></i> ここから聴く
+                    </button>
+                `;
+                container.appendChild(vHeader);
+
+                // 印刷用セクション枠
+                const pStanza = document.createElement("div");
+                pStanza.className = "print-stanza";
+                pStanza.innerHTML = `<div class="print-stanza-title">${stanza.title}</div>`;
+
+                stanza.lines.forEach((line, lIdx) => {
+                    const jpId = `jp-${sIdx}-${lIdx}`;
+                    const box = document.createElement("div");
+                    box.className = `lyric-box ${stanza.isAction ? 'action-verse' : ''} ${line.isCallout ? 'callout-line' : ''}`;
+                    const badgeContent = line.isCallout ? '<i class="fa-solid fa-bullhorn"></i>' : (lineCounter++);
+                    box.innerHTML = `
+                        <div class="line-badge">${badgeContent}</div>
+                        <div class="text-group">
+                            <p class="english-text">${wrapWords(line.en)}</p>
+                            <p class="japanese-text" id="${jpId}">${line.jp}</p>
+                        </div>
+                        <div class="btn-group">
+                            <button class="audio-btn" title="お手本を聴く"><i class="fa-solid fa-volume-high"></i> 🔊 Listen</button>
+                            <button class="record-btn" title="自分の声を録音する"><i class="fa-solid fa-microphone"></i> 🎤 Record</button>
+                            <button class="trans-btn" onclick="toggleJp('${jpId}')">Translation</button>
+                        </div>
+                    `;
+
+                    box.querySelector('.audio-btn').addEventListener('click', () => speak(line.en));
+                    const recBtn = box.querySelector('.record-btn');
+                    recBtn.addEventListener('click', () => toggleRecording(line.en, recBtn));
+
+                    container.appendChild(box);
+
+                    // 印刷用行
+                    const pRow = document.createElement("div");
+                    pRow.className = "print-row";
+                    const enLabel = line.isCallout ? `📣 [${line.en}]` : line.en;
+                    pRow.innerHTML = `
+                        <span class="print-en" style="${line.isCallout ? 'color:#444; font-style:italic;' : ''}">${enLabel}</span>
+                        <span class="print-ja">${line.jp}</span>
+                    `;
+                    pStanza.appendChild(pRow);
+                });
+
+                printContainer.appendChild(pStanza);
+            });
+        }
+
+        /* --- YouTube ジャンプ機能 --- */
+        function jumpVideo(seconds) {
+            const iframe = document.getElementById("yt-iframe");
+            if (!iframe) return;
+            iframe.src = `https://www.youtube.com/embed/hNkvV4PR-q0?start=${seconds}&autoplay=1&enablejsapi=1&rel=0`;
+        }
+
+        /* --- タブ切り替え --- */
+        function switchTab(tabNum) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+            document.getElementById(`tab${tabNum}`).classList.add('active');
+            document.getElementById(`page${tabNum}`).classList.add('active');
+
+            const ytBar = document.getElementById('yt-bar');
+            if (tabNum === 4) {
+                ytBar.classList.add('visible');
+            } else {
+                ytBar.classList.remove('visible');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* --- 和訳表示切り替え --- */
+        function toggleJp(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.style.display = (el.style.display === "block") ? "none" : "block";
+        }
+
+        function toggleAllJp() {
+            const jpEls = document.querySelectorAll('#page4 .japanese-text');
+            const anyHidden = Array.from(jpEls).some(el => el.style.display !== "block");
+            jpEls.forEach(el => {
+                el.style.display = anyHidden ? "block" : "none";
+            });
+        }
+
+        /* --- 音声読み上げ（TTS） --- */
+        let preferredVoice = null;
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length === 0) return;
+
+            const usVoices = voices.filter(v => v.lang === "en-US" || v.lang === "en_US" || v.lang.startsWith("en"));
+            preferredVoice = 
+                usVoices.find(v => v.name.includes("Ava")) ||
+                usVoices.find(v => v.name.includes("Ana")) ||
+                usVoices.find(v => v.name.includes("Jenny")) ||
+                usVoices.find(v => v.name.includes("Google US English")) ||
+                usVoices.find(v => v.name.includes("Google English")) ||
+                usVoices.find(v => v.name.includes("Samantha")) ||
+                usVoices.find(v => v.name.includes("Aria")) ||
+                usVoices[0] || 
+                voices[0];
+        }
+
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function speak(text) {
+            if (!('speechSynthesis' in window)) return;
+            if (!preferredVoice) loadVoices();
+            window.speechSynthesis.cancel();
+
+            const uttr = new SpeechSynthesisUtterance(text);
+            if (preferredVoice) uttr.voice = preferredVoice;
+            uttr.lang = 'en-US';
+            uttr.rate = 0.65;
+            uttr.pitch = 1.0;
+
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(uttr);
+        }
+
+        function speakWord(word) {
+            if (!('speechSynthesis' in window)) return;
+            if (!preferredVoice) loadVoices();
+            window.speechSynthesis.cancel();
+
+            const cleanWord = word.replace(/[!?,.:;()"]/g, "");
+            const uttr = new SpeechSynthesisUtterance(cleanWord);
+            if (preferredVoice) uttr.voice = preferredVoice;
+            uttr.lang = 'en-US';
+            uttr.rate = 0.55;
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(uttr);
+        }
+
+        /* --- 録音＆聞き比べ機能 --- */
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recordedAudioUrl = null;
+        let isRecording = false;
+        let recordingTimer = null;
+        let activeRecBtn = null;
+        let currentTargetText = "";
+
+        async function toggleRecording(targetText, btnEl) {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                currentTargetText = targetText;
+                activeRecBtn = btnEl;
+                await startRecording();
+            }
+        }
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioChunks = [];
+                
+                let mimeType = '';
+                if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
+                else if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
+
+                const options = mimeType ? { mimeType } : {};
+                mediaRecorder = new MediaRecorder(stream, options);
+
+                mediaRecorder.ondataavailable = e => {
+                    if (e.data.size > 0) audioChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    stream.getTracks().forEach(track => track.stop());
+
+                    const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/wav' });
+                    recordedAudioUrl = URL.createObjectURL(blob);
+                    document.getElementById("user-audio-player").src = recordedAudioUrl;
+
+                    document.getElementById("recTargetText").textContent = currentTargetText;
+                    document.getElementById("recModal").style.display = "flex";
+                };
+
+                mediaRecorder.start(100);
+                isRecording = true;
+
+                if (activeRecBtn) {
+                    activeRecBtn.classList.add("recording");
+                    activeRecBtn.innerHTML = '<i class="fa-solid fa-stop"></i> Stop';
+                }
+
+                const autoStopDelay = Math.max(4500, Math.min(10000, currentTargetText.length * 100));
+                recordingTimer = setTimeout(() => {
+                    if (isRecording) stopRecording();
+                }, autoStopDelay);
+
+            } catch (err) {
+                alert("マイクの使用が許可されていないか、対応していないブラウザです。");
+                console.error("録音エラー:", err);
+            }
+        }
+
+        function stopRecording() {
+            if (recordingTimer) clearTimeout(recordingTimer);
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop();
+            }
+            
+            isRecording = false;
+            if (activeRecBtn) {
+                activeRecBtn.classList.remove("recording");
+                activeRecBtn.innerHTML = '<i class="fa-solid fa-microphone"></i> 🎤 Record';
+            }
+        }
+
+        function playTargetVoice() {
+            speak(currentTargetText);
+        }
+
+        function playRecordedAudio() {
+            const player = document.getElementById("user-audio-player");
+            if (!player.src) return;
+            player.currentTime = 0;
+            player.play().catch(e => console.error("再生エラー:", e));
+        }
+
+        function closeRecModal() {
+            document.getElementById("recModal").style.display = "none";
+        }
+
+        // 初期ロード
+        setupMatchingGame(matchData1, "words-bank-1", "matching-grid-1", 1);
+        setupMatchingGame(matchData2, "words-bank-2", "matching-grid-2", 2);
+        setupMatchingGame(matchData3, "words-bank-3", "matching-grid-3", 3);
+        renderLyrics();
+    </script>
+</body>
+</html>

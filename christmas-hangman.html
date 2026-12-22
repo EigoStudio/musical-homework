@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Find the Picture - Hangman Challenge!</title>
+<script src="auth.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* 基本スタイル */
+        * { box-sizing: border-box; }
+        body {
+            background-color: #f0fdf4;
+            background-image: radial-gradient(#dcfce7 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            margin: 0;
+            padding: 20px 10px 60px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Comic Neue', 'Zen Maru Gothic', sans-serif;
+            color: #1e293b;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1200px;
+            min-height: 700px;
+            background-color: #ffffff;
+            border: 4px solid #166534;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(22, 101, 52, 0.15);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 28px 36px;
+        }
+
+        /* ヘッダー・タイトル */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            border-bottom: 4px solid #dc2626;
+            padding-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header-titles { display: flex; flex-direction: column; }
+        .main-title { font-size: 30px; font-weight: 700; color: #b91c1c; margin: 0; display: flex; align-items: center; gap: 10px; }
+        .sub-title { font-size: 16px; font-weight: 700; color: #166534; margin: 4px 0 0 0; }
+
+        .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+        .content-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        /* HANGMAN GAME STYLES */
+        .hangman-game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            background: #fef2f2;
+            padding: 12px 20px;
+            border-radius: 16px;
+            border: 2px solid #fecaca;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .control-label {
+            font-weight: bold;
+            color: #991b1b;
+            font-size: 14px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid #fca5a5;
+            color: #991b1b;
+            padding: 6px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .option-btn.active {
+            background: #166534;
+            color: white;
+            border-color: #14532d;
+        }
+
+        .game-main {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            align-items: stretch;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hangman-canvas-card {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #cbd5e0;
+        }
+
+        #hangmanCanvas {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .word-display-card {
+            flex-grow: 1;
+            min-width: 300px;
+            background: #fffbeb;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            border: 2px solid #fde68a;
+        }
+
+        .word-progress {
+            font-size: 14px;
+            font-weight: bold;
+            color: #b45309;
+            background: #fef3c7;
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+
+        /* 画像ヒント表示エリア */
+        .picture-hint-box {
+            width: 150px;
+            height: 150px;
+            background: #ffffff;
+            border: 3px dashed #dc2626;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 8px;
+        }
+        .picture-hint-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .picture-fallback {
+            font-size: 12px;
+            color: #94a3b8;
+            text-align: center;
+            padding: 6px;
+        }
+
+        .word-slots {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end;
+            min-height: 54px;
+            margin: 4px 0;
+        }
+
+        .letter-slot {
+            width: 38px;
+            height: 48px;
+            border-bottom: 4px solid #166534;
+            font-size: 32px;
+            font-weight: bold;
+            color: #b91c1c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 二語に分かれる場合のスペース */
+        .space-slot {
+            width: 24px;
+            height: 48px;
+            border-bottom: none;
+            display: inline-block;
+        }
+
+        .hint-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 44px;
+            flex-wrap: wrap;
+        }
+
+        .audio-btn {
+            background: #dc2626;
+            color: white; border: none;
+            padding: 8px 16px; border-radius: 12px;
+            cursor: pointer; font-size: 15px; font-weight: bold;
+            box-shadow: 0 3px 0 #991b1b; transition: all 0.1s;
+            display: flex; align-items: center; gap: 6px;
+            font-family: inherit;
+        }
+        .audio-btn:hover { background: #b91c1c; }
+        .audio-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .hint-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: #166534;
+            background: #dcfce7;
+            padding: 8px 16px;
+            border-radius: 12px;
+            border-left: 4px solid #166534;
+            text-align: center;
+        }
+
+        .keyboard-card {
+            width: 100%;
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 2px solid #cbd5e0;
+        }
+
+        .keyboard-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .key-btn {
+            width: 44px;
+            height: 48px;
+            background: #ffffff;
+            border: 2px solid #86efac;
+            color: #166534;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 3px 0 #22c55e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: lowercase;
+            font-family: inherit;
+        }
+
+        .key-btn:hover:not(:disabled) {
+            background: #dcfce7;
+            transform: translateY(-2px);
+        }
+
+        .key-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+
+        .key-btn.vowel {
+            background: #fef2f2;
+            border-color: #f87171;
+            color: #dc2626;
+            box-shadow: 0 3px 0 #ef4444;
+        }
+        .key-btn.vowel:hover:not(:disabled) {
+            background: #fee2e2;
+        }
+
+        .key-btn:disabled {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .restart-btn {
+            background: #e11d48;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #9f1239;
+            font-family: inherit;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .restart-btn:active { transform: translateY(2px); box-shadow: none; }
+
+        .skip-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #1d4ed8;
+            font-family: inherit;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .skip-btn:active { transform: translateY(2px); box-shadow: none; }
+
+        .status-badge {
+            font-size: 14px;
+            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        /* 🖨️ 印刷専用ワークシート (Command + P) */
+        #print-area { display: none; }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm;
+            }
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+            body > *:not(#print-area) {
+                display: none !important;
+            }
+            #print-area {
+                display: block !important;
+                width: 100% !important;
+                color: #000000 !important;
+                background: #ffffff !important;
+                font-family: 'Zen Maru Gothic', 'Comic Neue', Arial, sans-serif !important;
+            }
+            .ws-header {
+                border-bottom: 2px solid #000000;
+                padding-bottom: 8px;
+                margin-bottom: 14px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                gap: 16px;
+            }
+            .ws-title {
+                font-size: 22pt;
+                font-weight: 700;
+                margin: 0;
+                color: #000000;
+            }
+            .ws-subtitle {
+                font-size: 9.5pt;
+                color: #000000;
+                margin-top: 2px;
+            }
+            .ws-name-box {
+                font-size: 11pt;
+                font-weight: 700;
+                white-space: nowrap;
+                color: #000000;
+            }
+            .ws-name-line {
+                display: inline-block;
+                width: 150px;
+                border-bottom: 1px solid #000000;
+                margin-left: 6px;
+            }
+            .ws-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                column-gap: 24px;
+                row-gap: 10px;
+            }
+            .ws-item {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                padding-bottom: 4px;
+            }
+            .ws-q {
+                font-size: 9.5pt;
+                line-height: 1.3;
+                color: #000000;
+                margin-bottom: 4px;
+            }
+            .ws-num {
+                font-weight: 700;
+                margin-right: 4px;
+            }
+            .ws-tag {
+                font-size: 8.5pt;
+                font-style: italic;
+            }
+            .ws-blank-row {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-end;
+                gap: 4px;
+                margin-top: 2px;
+                min-height: 18px;
+            }
+            .ws-char-blank {
+                display: inline-block;
+                width: 13px;
+                height: 16px;
+                border-bottom: 1.5px solid #000000;
+            }
+            .ws-space-blank {
+                display: inline-block;
+                width: 10px;
+                height: 16px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="slide-container">
+        <div class="header">
+            <div class="header-titles">
+                <h1 class="main-title">🎄 Christmas Hangman Challenge!</h1>
+                <h2 class="sub-title">Guess the 24 Christmas Picture Words!</h2>
+            </div>
+            <div class="header-actions">
+                <button class="skip-btn" onclick="nextWord()"><i class="fa-solid fa-forward"></i> 次の単語へ</button>
+                <button class="restart-btn" onclick="resetGame()"><i class="fa-solid fa-rotate-right"></i> 最初から</button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="hangman-game-area">
+                <!-- 設定バー -->
+                <div class="game-controls">
+                    <div class="control-group">
+                        <span class="control-label">👥 プレイヤー:</span>
+                        <button class="option-btn active" id="p-one" onclick="setPlayers('1P')">1 Player</button>
+                        <button class="option-btn" id="p-two" onclick="setPlayers('2P')">2 Players</button>
+                    </div>
+
+                    <div class="control-group">
+                        <span class="control-label">🎯 難易度:</span>
+                        <button class="option-btn active" id="diff-beginner" onclick="setDifficulty('beginner')">Beginner (音声+画像)</button>
+                        <button class="option-btn" id="diff-intermediate" onclick="setDifficulty('intermediate')">Intermediate (日本語+画像)</button>
+                        <button class="option-btn" id="diff-advanced" onclick="setDifficulty('advanced')">Advanced (英語ヒント)</button>
+                    </div>
+
+                    <div class="status-badge" id="turnStatus">
+                        Stage 1 / 24
+                    </div>
+                </div>
+
+                <!-- ゲームメイン表示エリア -->
+                <div class="game-main">
+                    <!-- ハングマンキャンバス -->
+                    <div class="hangman-canvas-card">
+                        <canvas id="hangmanCanvas" width="180" height="180"></canvas>
+                    </div>
+
+                    <!-- 単語＆ヒント表示 -->
+                    <div class="word-display-card">
+                        <div class="word-progress" id="wordProgressLabel">WORD 1 OF 24</div>
+                        
+                        <!-- 画像ヒントボックス -->
+                        <div class="picture-hint-box" id="pictureHintBox">
+                            <img id="hintImage" src="" alt="Christmas Hint" onerror="handleImageError(this)">
+                            <div class="picture-fallback" id="imageFallback" style="display:none;"></div>
+                        </div>
+
+                        <div class="word-slots" id="wordSlots"></div>
+
+                        <div class="hint-container">
+                            <button class="audio-btn" id="hintAudioBtn" onclick="playCurrentWordAudio()" style="display:none;">
+                                <i class="fa-solid fa-volume-high"></i> 音声を聞く
+                            </button>
+                            <div class="hint-text" id="hintText" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 下部アルファベットキーボード -->
+                <div class="keyboard-card">
+                    <div class="keyboard-grid" id="keyboardGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 🖨️ 先生用：Command + P で印刷されるシンプルな黒字ワークシート -->
+    <div id="print-area">
+        <div class="ws-header">
+            <div>
+                <h1 class="ws-title">Christmas Words!</h1>
+                <div class="ws-subtitle">Read the clues and write the Christmas words in the blanks.</div>
+            </div>
+            <div class="ws-name-box">Name:<span class="ws-name-line"></span></div>
+        </div>
+        <div class="ws-grid" id="wsGrid"></div>
+    </div>
+
+    <script>
+        /* --- 音声読み上げ設定 --- */
+        let preferredVoice = null;
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length === 0) return;
+
+            const usVoices = voices.filter(v => v.lang === "en-US" || v.lang === "en_US" || v.lang.startsWith("en"));
+            preferredVoice =
+                usVoices.find(v => v.name.includes("Ava")) ||
+                usVoices.find(v => v.name.includes("Ana")) ||
+                usVoices.find(v => v.name.includes("Jenny")) ||
+                usVoices.find(v => v.name.includes("Google US English")) ||
+                usVoices.find(v => v.name.includes("Samantha")) ||
+                usVoices[0] ||
+                voices[0];
+        }
+
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function speak(text) {
+            if (!('speechSynthesis' in window)) return;
+            if (!preferredVoice) loadVoices();
+            const uttr = new SpeechSynthesisUtterance(text);
+            if (preferredVoice) uttr.voice = preferredVoice;
+            uttr.lang = 'en-US';
+            uttr.rate = 0.70;
+            uttr.pitch = 1.0;
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(uttr);
+        }
+
+        /* --- CHRISTMAS HANGMAN WORD LIST (24 Picture Words) ---
+         * ・大文字で表示したい文字はそのまま大文字で定義 (Santa, Santa hat, Christmas tree)
+         * ・複数形は bells, mittens のみ
+         * ・画像パスは images-christmas/xxx.jpg
+         */
+        const wordList = [
+            { word: "Santa", img: "images-christmas/santa.jpg", hintJp: "サンタクロース", hintEn: "He brings presents on Christmas Eve." },
+            { word: "reindeer", img: "images-christmas/reindeer.jpg", hintJp: "トナカイ", hintEn: "The animal that pulls Santa's sleigh." },
+            { word: "snowman", img: "images-christmas/snowman.jpg", hintJp: "ゆきだるま", hintEn: "A figure made of snow with a carrot nose." },
+            { word: "Christmas tree", img: "images-christmas/christmas-tree.jpg", hintJp: "クリスマスツリー", hintEn: "An evergreen tree decorated with lights and ornaments." },
+            { word: "present", img: "images-christmas/present.jpg", hintJp: "プレゼント", hintEn: "A gift wrapped in colorful paper with a ribbon." },
+            { word: "stocking", img: "images-christmas/stocking.jpg", hintJp: "くつした（ストッキング）", hintEn: "A large sock hung up for Santa to fill with gifts." },
+            { word: "bells", img: "images-christmas/bells.jpg", hintJp: "ベル（鈴）※複数形", hintEn: "They ring and say 'Jingle, Jingle!' (plural)." },
+            { word: "star", img: "images-christmas/star.jpg", hintJp: "ほし（スター）", hintEn: "Shines brightly on top of the Christmas tree." },
+            { word: "angel", img: "images-christmas/angel.jpg", hintJp: "てんし", hintEn: "A messenger with white wings and a halo." },
+            { word: "gingerbread man", img: "images-christmas/gingerbread-man.jpg", hintJp: "ジンジャーブレッドマン", hintEn: "A sweet cookie shaped like a little person." },
+            { word: "candy cane", img: "images-christmas/candy-cane.jpg", hintJp: "キャンディケイン（つえのあめ）", hintEn: "A red and white striped stick of hard candy." },
+            { word: "wreath", img: "images-christmas/wreath.jpg", hintJp: "リース", hintEn: "A round decoration hung on the front door." },
+            { word: "Santa hat", img: "images-christmas/santa-hat.jpg", hintJp: "サンタのぼうし", hintEn: "A red hat with white fluffy trim." },
+            { word: "bow", img: "images-christmas/bow.jpg", hintJp: "リボン（むすびめ）", hintEn: "A decorative ribbon tied in loops." },
+            { word: "ornament", img: "images-christmas/ornament.jpg", hintJp: "オーナメント（かざり）", hintEn: "A shiny ball or decoration hung on a tree." },
+            { word: "candle", img: "images-christmas/candle.jpg", hintJp: "ろうそく（キャンドル）", hintEn: "Made of wax with a small glowing flame." },
+            { word: "sleigh", img: "images-christmas/sleigh.jpg", hintJp: "そり", hintEn: "Santa rides in this across the night sky." },
+            { word: "snowflake", img: "images-christmas/snowflake.jpg", hintJp: "ゆきのけっしょう", hintEn: "A tiny piece of frozen ice falling from the sky." },
+            { word: "holly", img: "images-christmas/holly.jpg", hintJp: "ヒイラギ", hintEn: "Green spiky leaves with bright red berries." },
+            { word: "mittens", img: "images-christmas/mittens.jpg", hintJp: "てぶくろ（ミトン）※複数形", hintEn: "Warm gloves for your hands in winter (plural)." },
+            { word: "hot chocolate", img: "images-christmas/hot-chocolate.jpg", hintJp: "ホットチョコレート", hintEn: "A warm chocolate drink with marshmallows." },
+            { word: "gingerbread house", img: "images-christmas/gingerbread-house.jpg", hintJp: "おかしのいえ", hintEn: "A cute little house made of cookies and icing." },
+            { word: "pinecone", img: "images-christmas/pinecone.jpg", hintJp: "まつぼっくり", hintEn: "A brown woody cone from a pine tree." },
+            { word: "cracker", img: "images-christmas/cracker.jpg", hintJp: "クラッカー", hintEn: "A party popper that goes POP!" }
+        ];
+
+        let currentWordIndex = 0;
+        let currentWord = "";
+        let guessedLetters = new Set(); // 小文字で管理
+        let wrongGuesses = 0;
+        const maxWrong = 6;
+        
+        let gameMode = "1P";
+        let activePlayer = 1;
+        let difficulty = "beginner";
+
+        function initKeyboard() {
+            const grid = document.getElementById("keyboardGrid");
+            grid.innerHTML = "";
+            const letters = "abcdefghijklmnopqrstuvwxyz".split("");
+            
+            letters.forEach(letter => {
+                const btn = document.createElement("button");
+                const isVowel = "aeiou".includes(letter);
+                btn.className = isVowel ? "key-btn vowel" : "key-btn";
+                btn.id = "key-" + letter;
+                btn.textContent = letter;
+                btn.onclick = () => handleGuess(letter);
+                grid.appendChild(btn);
+            });
+        }
+
+        function setPlayers(mode) {
+            gameMode = mode;
+            document.getElementById("p-one").classList.toggle("active", mode === '1P');
+            document.getElementById("p-two").classList.toggle("active", mode === '2P');
+            activePlayer = 1;
+            updateStatusBadge();
+        }
+
+        function setDifficulty(diff) {
+            difficulty = diff;
+            document.getElementById("diff-beginner").classList.toggle("active", diff === 'beginner');
+            document.getElementById("diff-intermediate").classList.toggle("active", diff === 'intermediate');
+            document.getElementById("diff-advanced").classList.toggle("active", diff === 'advanced');
+            updateHintDisplay();
+        }
+
+        function handleImageError(img) {
+            img.style.display = "none";
+            const fb = document.getElementById("imageFallback");
+            fb.style.display = "block";
+            fb.textContent = "画像なし: " + wordList[currentWordIndex].img;
+        }
+
+        function updateHintDisplay() {
+            const hintAudioBtn = document.getElementById("hintAudioBtn");
+            const hintText = document.getElementById("hintText");
+            const picBox = document.getElementById("pictureHintBox");
+            const hintImg = document.getElementById("hintImage");
+            const fb = document.getElementById("imageFallback");
+
+            const item = wordList[currentWordIndex];
+
+            // 画像のセット
+            fb.style.display = "none";
+            hintImg.style.display = "block";
+            hintImg.src = item.img;
+
+            if (difficulty === "beginner") {
+                picBox.style.display = "flex";
+                hintAudioBtn.style.display = "inline-flex";
+                hintText.style.display = "none";
+            } else if (difficulty === "intermediate") {
+                picBox.style.display = "flex";
+                hintAudioBtn.style.display = "none";
+                hintText.style.display = "block";
+                hintText.textContent = "💡 ヒント: " + item.hintJp;
+            } else if (difficulty === "advanced") {
+                picBox.style.display = "none";
+                hintAudioBtn.style.display = "none";
+                hintText.style.display = "block";
+                hintText.textContent = "💡 Hint: " + item.hintEn;
+            }
+        }
+
+        function playCurrentWordAudio() {
+            speak(currentWord);
+        }
+
+        function startWordStage(index) {
+            currentWordIndex = index;
+            if (currentWordIndex >= wordList.length) {
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+                alert("🎉 Merry Christmas! 全24単語すべてクリアしました！");
+                currentWordIndex = 0;
+            }
+
+            // 元の単語（大文字・スペースを保持）
+            currentWord = wordList[currentWordIndex].word;
+            guessedLetters.clear();
+            wrongGuesses = 0;
+
+            initKeyboard();
+            renderWordSlots();
+            drawHangman();
+            updateHintDisplay();
+            updateStatusBadge();
+            document.getElementById("wordProgressLabel").textContent = `WORD ${currentWordIndex + 1} OF ${wordList.length}`;
+        }
+
+        function renderWordSlots() {
+            const wordSlots = document.getElementById("wordSlots");
+            wordSlots.innerHTML = "";
+            let isComplete = true;
+
+            for (let char of currentWord) {
+                if (char === " ") {
+                    // 二語に分かれる場合は最初から空欄（スペース）を入れておく
+                    const space = document.createElement("div");
+                    space.className = "space-slot";
+                    wordSlots.appendChild(space);
+                    continue;
+                }
+
+                const slot = document.createElement("div");
+                slot.className = "letter-slot";
+                if (guessedLetters.has(char.toLowerCase())) {
+                    // 正しく当てた場合は、元の大文字・小文字をそのまま表示する（S → S）
+                    slot.textContent = char;
+                } else {
+                    slot.textContent = "";
+                    isComplete = false;
+                }
+                wordSlots.appendChild(slot);
+            }
+
+            if (isComplete) {
+                // クリア時に画像が非表示だった場合も表示して確認できるようにする
+                document.getElementById("pictureHintBox").style.display = "flex";
+                setTimeout(() => {
+                    speak(currentWord);
+                    confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 } });
+                    alert(`✨ WIN! 正解は "${currentWord}" です！次の単語へ進みます！`);
+                    startWordStage(currentWordIndex + 1);
+                }, 250);
+            }
+        }
+
+        function handleGuess(letter) {
+            guessedLetters.add(letter.toLowerCase());
+
+            const keyBtn = document.getElementById("key-" + letter);
+            if (keyBtn) {
+                keyBtn.disabled = true;
+            }
+
+            if (!currentWord.toLowerCase().includes(letter.toLowerCase())) {
+                wrongGuesses++;
+                drawHangman();
+
+                if (wrongGuesses >= maxWrong) {
+                    setTimeout(() => {
+                        alert(`💀 GAME OVER! 正解は "${currentWord}" でした！もう一度挑戦しよう！`);
+                        startWordStage(currentWordIndex);
+                    }, 200);
+                    return;
+                }
+
+                if (gameMode === "2P") {
+                    activePlayer = activePlayer === 1 ? 2 : 1;
+                }
+            }
+
+            renderWordSlots();
+            updateStatusBadge();
+        }
+
+        function updateStatusBadge() {
+            const badge = document.getElementById("turnStatus");
+            let text = `Stage ${currentWordIndex + 1} / ${wordList.length}`;
+            if (gameMode === "2P") {
+                text += ` | Player ${activePlayer} Turn`;
+            }
+            badge.textContent = text;
+        }
+
+        function nextWord() {
+            startWordStage(currentWordIndex + 1);
+        }
+
+        function resetGame() {
+            activePlayer = 1;
+            startWordStage(0);
+        }
+
+        /* 6パーツの標準 Stick Figure 描画 */
+        function drawHangman() {
+            const canvas = document.getElementById("hangmanCanvas");
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 絞首台
+            ctx.strokeStyle = "#166534";
+            ctx.lineWidth = 4;
+            ctx.lineCap = "round";
+
+            ctx.beginPath();
+            ctx.moveTo(20, 160);
+            ctx.lineTo(80, 160);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(50, 160);
+            ctx.lineTo(50, 20);
+            ctx.lineTo(120, 20);
+            ctx.lineTo(120, 40);
+            ctx.stroke();
+
+            // スティックフィギュア
+            ctx.strokeStyle = "#dc2626";
+            ctx.lineWidth = 3;
+
+            // 1. Head
+            if (wrongGuesses >= 1) {
+                ctx.beginPath();
+                ctx.arc(120, 52, 12, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // 2. Torso
+            if (wrongGuesses >= 2) {
+                ctx.beginPath();
+                ctx.moveTo(120, 64);
+                ctx.lineTo(120, 110);
+                ctx.stroke();
+            }
+
+            // 3. Left arm
+            if (wrongGuesses >= 3) {
+                ctx.beginPath();
+                ctx.moveTo(120, 75);
+                ctx.lineTo(98, 98);
+                ctx.stroke();
+            }
+
+            // 4. Right arm
+            if (wrongGuesses >= 4) {
+                ctx.beginPath();
+                ctx.moveTo(120, 75);
+                ctx.lineTo(142, 98);
+                ctx.stroke();
+            }
+
+            // 5. Left leg
+            if (wrongGuesses >= 5) {
+                ctx.beginPath();
+                ctx.moveTo(120, 110);
+                ctx.lineTo(98, 140);
+                ctx.stroke();
+            }
+
+            // 6. Right leg
+            if (wrongGuesses >= 6) {
+                ctx.beginPath();
+                ctx.moveTo(120, 110);
+                ctx.lineTo(142, 140);
+                ctx.stroke();
+            }
+        }
+
+
+        function buildPrintWorksheet() {
+            const grid = document.getElementById("wsGrid");
+            if (!grid) return;
+            grid.innerHTML = "";
+
+            wordList.forEach((item, idx) => {
+                const div = document.createElement("div");
+                div.className = "ws-item";
+
+                const tags = [];
+                if (item.word.includes(" ")) tags.push("2 words");
+                if (item.word === "bells" || item.word === "mittens") tags.push("plural");
+                const tagHtml = tags.length ? ` <span class="ws-tag">(${tags.join(", ")})</span>` : "";
+
+                // hintEn内にすでに (plural). が入っている場合は重複表示を避けて整える
+                const cleanClue = item.hintEn.replace(/\s*\(plural\)\.?/i, ".").replace(/\.\./g, ".");
+
+                const blanksHtml = Array.from(item.word).map(ch =>
+                    ch === " "
+                        ? `<span class="ws-space-blank"></span>`
+                        : `<span class="ws-char-blank"></span>`
+                ).join("");
+
+                div.innerHTML = `
+                    <div class="ws-q"><span class="ws-num">${idx + 1}.</span>${cleanClue}${tagHtml}</div>
+                    <div class="ws-blank-row">${blanksHtml}</div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // 初期化実行
+        window.addEventListener('DOMContentLoaded', () => {
+            startWordStage(0);
+            buildPrintWorksheet();
+        });
+    </script>
+</body>
+</html>
